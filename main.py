@@ -13,7 +13,7 @@ from dataclasses import asdict
 
 import pandas as pd
 from azure.core.exceptions import ClientAuthenticationError, HttpResponseError
-from azure.identity import DefaultAzureCredential
+from azure.identity import AzureCliCredential, AzurePowerShellCredential, ChainedTokenCredential
 
 from nsg_analyzer import analyse_subscription, Finding
 
@@ -129,11 +129,14 @@ Examples:
 def main() -> None:
     args = parse_args()
 
-    print("Authenticating with Azure (DefaultAzureCredential)…")
-    print("  Tip: run 'az login' on your DevBox if authentication fails.\n")
+    print("Authenticating with Azure (AzureCliCredential → AzurePowerShellCredential)…")
+    print("  Tip: run 'az login' (or 'Connect-AzAccount' in PowerShell) if authentication fails.\n")
 
     try:
-        credential = DefaultAzureCredential()
+        credential = ChainedTokenCredential(
+            AzureCliCredential(),
+            AzurePowerShellCredential(),
+        )
     except Exception as exc:
         print(f"[ERROR] Failed to initialise credentials: {exc}", file=sys.stderr)
         sys.exit(1)
