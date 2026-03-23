@@ -8,7 +8,7 @@ import ipaddress
 from dataclasses import dataclass, field
 from typing import Optional
 
-from azure.identity import DefaultAzureCredential
+from azure.core.credentials import TokenCredential
 from azure.mgmt.network import NetworkManagementClient
 from azure.mgmt.network.models import SecurityRule
 
@@ -162,7 +162,7 @@ def evaluate_rule(rule: SecurityRule) -> Optional[RiskRule]:
 
 def analyse_subscription(
     subscription_id: str,
-    credential: DefaultAzureCredential,
+    credential: TokenCredential,
 ) -> list[Finding]:
     """
     Iterate over every NSG in a subscription and return all findings.
